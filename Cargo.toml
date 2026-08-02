@@ -1,0 +1,33 @@
+[package]
+name = "desktop_cat"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bevy = { version = "0.19.0", default-features = false, features = [
+    # --- runtime / task pool ---
+    "std",             # habilita la stdlib de Rust (Bevy soporta no_std, pero nosotros la necesitamos)
+    "async_executor",  # pool de tareas asíncronas que usa Bevy internamente (asset loading, etc.)
+    "multi_threaded",  # usa varios hilos de CPU para el scheduler de ECS (recomendado salvo WASM)
+
+    # --- ventana / input ---
+    "bevy_winit",       # crea y maneja la ventana del SO (winit) y el loop de eventos
+    "x11",              # backend de winit para sesiones X11
+    "wayland",          # backend de winit para sesiones Wayland
+
+    # --- assets y render 2D ---
+    "bevy_asset",         # sistema de carga de assets (AssetServer, Handle<T>, etc.)
+    "png",                # decodificador PNG para poder cargar el sprite del gato
+    "bevy_render",        # motor de render (wgpu) y tipos base (Camera2d, etc.)
+    "bevy_core_pipeline", # pipeline de render "core" (necesario para que la cámara 2D dibuje algo)
+    "bevy_sprite",        # componentes de sprite (Sprite, etc.)
+    "bevy_sprite_render",  # en 0.19 el renderer de sprites se separó de los datos: sin esto, Sprite no se dibuja
+] }
+
+# Perfil de desarrollo recomendado por Bevy: compila el propio código en debug (rápido de recompilar)
+# pero optimiza las dependencias (incluido Bevy) para que el juego corra a velocidad decente.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
