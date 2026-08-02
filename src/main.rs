@@ -6,7 +6,7 @@
 // sobre la que se va a construir el gato.
 
 use bevy::prelude::*;
-use bevy::window::WindowLevel;
+use bevy::window::{CompositeAlphaMode, WindowLevel};
 
 fn main() {
     App::new()
@@ -35,6 +35,25 @@ fn main() {
                 // `ClearColor` con alpha 0 para que el "fondo" de la escena
                 // sea realmente transparente (y no negro u opaco).
                 transparent: true,
+
+                // `transparent: true` no alcanza por si solo: por default Bevy
+                // usa `CompositeAlphaMode::Auto`, que en este sistema termino
+                // resolviendo a `Opaque` (fondo negro solido en vez de
+                // transparente, porque el canal alfa se ignora en ese modo).
+                // Se probaron las 4 variantes explicitas a mano: `PostMultiplied`
+                // e `Inherit` causaron panic al arrancar ("Surface is not
+                // configured for presentation" - no soportadas por este
+                // driver Vulkan/Wayland), y `PreMultiplied` es la que
+                // efectivamente funciona en este hardware/compositor.
+                //
+                // Nota para el futuro: en modo `PreMultiplied` el compositor
+                // espera que el color RGB ya venga multiplicado por el alfa.
+                // Para sprites con alfa binario (0 o 255, como el placeholder
+                // actual) esto no genera diferencia visual, pero si el sprite
+                // sheet final tiene bordes suavizados (alfa intermedio), puede
+                // hacer falta revisar que no se vean mas oscuros/opacos de lo
+                // esperado en los bordes.
+                composite_alpha_mode: CompositeAlphaMode::PreMultiplied,
 
                 // Sin barra de titulo ni bordes del window manager: queremos
                 // que la ventana parezca "solo el gato" flotando, no una
